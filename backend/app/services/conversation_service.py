@@ -118,15 +118,15 @@ def list_conversations(current_user: User, db: Session) -> list[dict]:
         _format_conversation(c, current_user.id, db)
         for c in conversations
     ]
-
+	
     formatted.sort(
-        key=lambda x: (
-            x["last_message"]["created_at"]
-            if x["last_message"] else x["created_at"]
-        ),
-        reverse=True
+    key=lambda x: (
+        x["last_message"].created_at
+        if x["last_message"]
+        else datetime.min
+    ),
+    reverse=True
     )
-
     return formatted
 
 
