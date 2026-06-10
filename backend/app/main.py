@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, users, conversations, messages
+from app.routers import auth, users, conversations, messages, websocket
 import app.models
 
 app = FastAPI(title="Chat App API", version="1.0.0")
@@ -17,6 +17,7 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(conversations.router)
 app.include_router(messages.router)
+app.include_router(websocket.router)
 
 @app.get("/")
 def root():
