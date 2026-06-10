@@ -1,11 +1,45 @@
-function App() {
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import { SocketProvider } from './context/SocketContext'
+import ProtectedRoute from './components/layout/ProtectedRoute'
+import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
+import ChatPage from './pages/ChatPage'
+
+export default function App() {
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-100">
-      <h1 className="text-3xl font-bold text-blue-600">
-        Chat App is alive!
-      </h1>
-    </div>
+    /**
+     * Provider nesting order matters:
+     * BrowserRouter   — must wrap everything that uses routing
+     * AuthProvider    — must wrap SocketProvider (socket needs user)
+     * SocketProvider  — wraps pages that need WebSocket access
+     */
+    <BrowserRouter>
+      <AuthProvider>
+        <SocketProvider>
+          <Routes>
+            {/* Public routes — accessible without login */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+
+            {/* Protected routes — redirect to /login if not authenticated */}
+            <Route
+              path="/chat"
+              element={
+                <ProtectedRoute>
+                  <ChatPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Default redirect */}
+            <Route path="/" element={<Navigate to="/chat" replace />} />
+
+            {/* Catch-all for unknown routes */}
+            <Route path="*" element={<Navigate to="/chat" replace />} />
+          </Routes>
+        </SocketProvider>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
-
-export default App
