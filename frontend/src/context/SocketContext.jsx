@@ -28,7 +28,10 @@ export function SocketProvider({ children }) {
     const token = localStorage.getItem('token')
     if (!token || !user) return
 
-    const wsUrl = `${import.meta.env.VITE_WS_URL}/ws/${conversationId}?token=${token}`
+    const apiUrl = import.meta.env.VITE_API_URL
+    const wsProtocol = apiUrl.startsWith('https') ? 'wss' : 'ws'
+    const wsBase = apiUrl.replace(/^https?/, wsProtocol === 'wss' ? 'wss' : 'ws')
+    const wsUrl = `${wsBase}/ws/${conversationId}?token=${token}`	
     const ws = new WebSocket(wsUrl)
 
     ws.onopen = () => {
