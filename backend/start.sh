@@ -1,6 +1,8 @@
-#!/bin/bash
-# Run database migrations then start the server
-# Render calls this as the start command
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run from the backend directory even when Render starts this script from repo root.
+cd "$(dirname "$0")"
 
 alembic upgrade head
-uvicorn app.main:app --host 0.0.0.0 --port $PORT
+exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-10000}"

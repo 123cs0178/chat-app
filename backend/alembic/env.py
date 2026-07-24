@@ -15,8 +15,9 @@ import app.models
 
 config = context.config
 
-# Tell Alembic to use our DATABASE_URL from .env
-config.set_main_option("sqlalchemy.url", DATABASE_URL)
+# Tell Alembic to use our DATABASE_URL from .env. Percent signs can appear in
+# URL-encoded passwords and must be escaped for Alembic's config parser.
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
