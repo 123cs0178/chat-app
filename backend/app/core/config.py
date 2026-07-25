@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 import os
-from urllib.parse import quote_plus, urlparse
+from urllib.parse import urlparse
 
 load_dotenv()
 
@@ -75,46 +75,7 @@ def _validate_database_url(value: str) -> str:
     return value
 
 
-def _build_database_url_from_parts() -> str | None:
-    """Build a URL from separate env vars.
-
-    Prefer this on Render when the database password contains special
-    characters. Render may decode percent signs in DATABASE_URL, which breaks
-    URL parsing for passwords with / or & in them.
-    """
-    user = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    host = os.getenv("DB_HOST")
-    if not all([user, password, host]):
-        return None
-
-    port = os.getenv("DB_PORT", "5432")
-    name = os.getenv("DB_NAME", "postgres")
-    sslmode = os.getenv("DB_SSLMODE", "require")
-    encoded_password = quote_plus(password)
-    return (
-        f"postgresql://{user}:{encoded_password}@{host}:{port}/{name}"
-        f"?sslmode={sslmode}"
-    )
-
-
-def _resolve_database_url() -> str:
-    parts_url = _build_database_url_from_parts()
-    if parts_url:
-        return _validate_database_url(parts_url)
-
-    raw_url = os.getenv("DATABASE_URL")
-    if raw_url:
-        return _validate_database_url(_normalize_database_url(raw_url))
-
-    raise RuntimeError(
-        "Database connection is not configured. Set either DATABASE_URL or all of "
-        "DB_USER, DB_PASSWORD, and DB_HOST in your .env file and in Render's "
-        "Environment page."
-    )
-
-
-DATABASE_URL = _resolve_database_url()
+DATABASE_URL = _validate_database_url(_normalize_database_url(_require_env("DATABASE_URL")))
 SECRET_KEY = _require_env("SECRET_KEY")
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60))

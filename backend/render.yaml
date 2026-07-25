@@ -5,18 +5,8 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: bash start.sh
     envVars:
-      - key: DB_USER
-        sync: false       # e.g. postgres.yzsixdtdjaadeydhylcq
-      - key: DB_PASSWORD
-        sync: false       # raw Supabase password (no URL encoding)
-      - key: DB_HOST
-        sync: false       # e.g. aws-1-ap-south-1.pooler.supabase.com
-      - key: DB_PORT
-        value: "5432"
-      - key: DB_NAME
-        value: postgres
-      - key: DB_SSLMODE
-        value: require
+      - key: DATABASE_URL
+        sync: false       # Set manually in Render dashboard
       - key: SECRET_KEY
         sync: false
       - key: ALLOWED_ORIGINS
